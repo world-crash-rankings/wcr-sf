@@ -6,38 +6,28 @@ namespace App\Command;
 
 use Doctrine\DBAL\Connection;
 use Symfony\Component\Console\Attribute\AsCommand;
+use Symfony\Component\Console\Attribute\Option;
 use Symfony\Component\Console\Command\Command;
-use Symfony\Component\Console\Input\InputInterface;
-use Symfony\Component\Console\Input\InputOption;
-use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
 #[AsCommand(
     name: 'app:fix-pr-ranks',
     description: 'Fix missing chart_rank for personal record entries'
 )]
-class FixPrRanksCommand extends Command
+final readonly class FixPrRanksCommand
 {
     public function __construct(
-        private readonly Connection $connection,
+        private Connection $connection,
     ) {
-        parent::__construct();
     }
 
-    protected function configure(): void
-    {
-        $this
-            ->addOption('dry-run', null, InputOption::VALUE_NONE, 'Show what would be fixed without making changes')
-            ->addOption('zone', 'z', InputOption::VALUE_OPTIONAL, 'Fix only specific zone ID')
-        ;
-    }
-
-    protected function execute(InputInterface $input, OutputInterface $output): int
-    {
-        $io = new SymfonyStyle($input, $output);
-        $dryRun = (bool) $input->getOption('dry-run');
-        $zoneFilter = $input->getOption('zone');
-
+    public function __invoke(
+        SymfonyStyle $io,
+        #[Option(description: 'Show what would be fixed without making changes')]
+        bool $dryRun = false,
+        #[Option(description: 'Fix only specific zone ID', name: 'zone', shortcut: 'z')]
+        ?int $zoneFilter = null,
+    ): int {
         $io->title('Fix Missing Chart Ranks for Personal Records');
 
         if ($dryRun) {
@@ -46,8 +36,8 @@ class FixPrRanksCommand extends Command
 
         // Find all PR entries without chart_rank
         $whereClause = 's.pr_entry = 1 AND s.chart_rank IS NULL';
-        if ($zoneFilter !== null && is_numeric($zoneFilter)) {
-            $whereClause .= ' AND s.zone_id = ' . (int) $zoneFilter;
+        if ($zoneFilter !== null) {
+            $whereClause .= ' AND s.zone_id = ' . $zoneFilter;
         }
 
         $sql = "SELECT s.id, s.player_id, s.zone_id, s.score, p.name as player_name, z.name as zone_name 

@@ -15,10 +15,13 @@ use App\Service\ScoreService;
 use Doctrine\ORM\EntityManagerInterface;
 use Knp\Component\Pager\PaginatorInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Component\Security\Http\Exception\InvalidCsrfTokenException;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 #[Route('/admin/scores')]
@@ -166,15 +169,23 @@ class ScoreController extends AbstractController
     }
 
     #[Route('/{id}/delete', name: 'admin_score_delete', methods: ['POST'], requirements: ['id' => '\d+'])]
-    public function delete(Request $request, Score $score, EntityManagerInterface $entityManager): Response
-    {
-        if ($this->isCsrfTokenValid('delete' . $score->getId(), (string) $request->request->get('_token'))) {
-            try {
-                $this->scoreService->deleteScore($score);
-                $this->addFlash('success', 'Score deleted successfully.');
-            } catch (\Exception $e) {
-                $this->addFlash('error', 'Error deleting score: ' . $e->getMessage());
-            }
+    #[IsCsrfTokenValid(new Expression('"delete" ~ args["score"].getId()'))]
+    public function delete(
+        Score $score,
+        EntityManagerInterface $entityManager,
+        ?InvalidCsrfTokenException $csrfError = null
+    ): Response {
+        if ($csrfError !== null) {
+            $this->addFlash('error', 'Invalid CSRF token, score not deleted.');
+
+            return $this->redirectToRoute('admin_score_list');
+        }
+
+        try {
+            $this->scoreService->deleteScore($score);
+            $this->addFlash('success', 'Score deleted successfully.');
+        } catch (\Exception $e) {
+            $this->addFlash('error', 'Error deleting score: ' . $e->getMessage());
         }
 
         return $this->redirectToRoute('admin_score_list');

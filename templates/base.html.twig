@@ -139,7 +139,7 @@
                                         {{ app.user.username }}
                                     </a>
                                     <ul class="dropdown-menu dropdown-menu-end">
-                                        <li><a class="dropdown-item" href="{{ path('app_logout') }}">Logout</a></li>
+                                        <li>{{ logout_button('Logout', attr: {class: 'dropdown-item'}) }}</li>
                                     </ul>
                                 </li>
                             {% else %}

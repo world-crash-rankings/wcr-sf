@@ -110,6 +110,7 @@
     },
     "require-dev": {
         "doctrine/doctrine-fixtures-bundle": "^4.3.1",
+        "opis/json-schema": "^2.6",
         "phpstan/extension-installer": "^1.4.3",
         "phpstan/phpstan": "^2.3.7",
         "phpstan/phpstan-doctrine": "^2.1.2",

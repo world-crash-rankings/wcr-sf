@@ -10,11 +10,14 @@ use App\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Knp\Component\Pager\PaginatorInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Component\Security\Http\Exception\InvalidCsrfTokenException;
 
 #[Route('/admin/users')]
 #[IsGranted('ROLE_SUPER_ADMIN')]
@@ -83,13 +86,21 @@ class UserController extends AbstractController
     }
 
     #[Route('/{id}/delete', name: 'admin_user_delete', methods: ['POST'])]
-    public function delete(Request $request, User $user, EntityManagerInterface $entityManager): Response
-    {
-        if ($this->isCsrfTokenValid('delete' . $user->getId(), (string) $request->request->get('_token'))) {
-            $entityManager->remove($user);
-            $entityManager->flush();
-            $this->addFlash('success', 'User deleted successfully.');
+    #[IsCsrfTokenValid(new Expression('"delete" ~ args["user"].getId()'))]
+    public function delete(
+        User $user,
+        EntityManagerInterface $entityManager,
+        ?InvalidCsrfTokenException $csrfError = null
+    ): Response {
+        if ($csrfError !== null) {
+            $this->addFlash('error', 'Invalid CSRF token, user not deleted.');
+
+            return $this->redirectToRoute('admin_user_list');
         }
+
+        $entityManager->remove($user);
+        $entityManager->flush();
+        $this->addFlash('success', 'User deleted successfully.');
 
         return $this->redirectToRoute('admin_user_list');
     }

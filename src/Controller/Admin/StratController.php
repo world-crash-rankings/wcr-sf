@@ -10,10 +10,13 @@ use App\Repository\StratRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Knp\Component\Pager\PaginatorInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Component\Security\Http\Exception\InvalidCsrfTokenException;
 
 #[Route('/admin/strats')]
 #[IsGranted('ROLE_ADMIN')]
@@ -88,17 +91,22 @@ class StratController extends AbstractController
     }
 
     #[Route('/{id}/delete', name: 'admin_strat_delete', methods: ['POST'])]
+    #[IsCsrfTokenValid(new Expression('"delete" ~ args["strat"].getId()'))]
     public function delete(
-        Request $request,
         Strat $strat,
-        EntityManagerInterface $entityManager
+        EntityManagerInterface $entityManager,
+        ?InvalidCsrfTokenException $csrfError = null
     ): Response {
-        if ($this->isCsrfTokenValid('delete' . $strat->getId(), (string) $request->request->get('_token'))) {
-            $entityManager->remove($strat);
-            $entityManager->flush();
+        if ($csrfError !== null) {
+            $this->addFlash('error', 'Invalid CSRF token, strat not deleted.');
 
-            $this->addFlash('success', 'Strat deleted successfully.');
+            return $this->redirectToRoute('admin_strat_list');
         }
+
+        $entityManager->remove($strat);
+        $entityManager->flush();
+
+        $this->addFlash('success', 'Strat deleted successfully.');
 
         return $this->redirectToRoute('admin_strat_list');
     }

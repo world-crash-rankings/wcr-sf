@@ -17,7 +17,13 @@ phpcs-fix:: ## Corrige automatiquement les erreurs de style
 phpstan: ## Analyse statique avec PHPStan
 	vendor/bin/phpstan analyse
 
-qa: phpcs phpstan ## Lance tous les outils de qualité (phpcs + phpstan)
+lint: ## Valide la config YAML (contre config/schema.json), les templates Twig, les expressions et le conteneur
+	php bin/console lint:yaml config --parse-tags
+	php bin/console lint:twig templates
+	php bin/console lint:expressions
+	php bin/console lint:container
+
+qa: phpcs phpstan lint ## Lance tous les outils de qualité (phpcs + phpstan + lint)
 
 ##
 ## Projet

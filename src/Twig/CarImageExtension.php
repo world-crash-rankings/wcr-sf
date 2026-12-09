@@ -4,22 +4,15 @@ declare(strict_types=1);
 
 namespace App\Twig;
 
-use Twig\Extension\AbstractExtension;
-use Twig\TwigFilter;
+use Twig\Attribute\AsTwigFilter;
 
-class CarImageExtension extends AbstractExtension
+final class CarImageExtension
 {
-    public function getFilters(): array
-    {
-        return [
-            new TwigFilter('car_image', $this->carImage(...)),
-        ];
-    }
-
     /**
      * Convert car name to image filename
      * Example: "Custom Pickup" -> "custompickup"
      */
+    #[AsTwigFilter('car_image')]
     public function carImage(string $carName): string
     {
         // Remove all non-alphabetic characters and convert to lowercase

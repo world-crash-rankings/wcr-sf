@@ -10,10 +10,13 @@ use App\Repository\NewsRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Knp\Component\Pager\PaginatorInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Component\Security\Http\Exception\InvalidCsrfTokenException;
 
 #[Route('/admin/news')]
 #[IsGranted('ROLE_ADMIN')]
@@ -82,14 +85,22 @@ class NewsController extends AbstractController
     }
 
     #[Route('/{id}/delete', name: 'admin_news_delete', methods: ['POST'])]
-    public function delete(Request $request, News $news, EntityManagerInterface $entityManager): Response
-    {
-        if ($this->isCsrfTokenValid('delete' . $news->getId(), (string) $request->request->get('_token'))) {
-            $entityManager->remove($news);
-            $entityManager->flush();
+    #[IsCsrfTokenValid(new Expression('"delete" ~ args["news"].getId()'))]
+    public function delete(
+        News $news,
+        EntityManagerInterface $entityManager,
+        ?InvalidCsrfTokenException $csrfError = null
+    ): Response {
+        if ($csrfError !== null) {
+            $this->addFlash('error', 'Invalid CSRF token, news not deleted.');
 
-            $this->addFlash('success', 'News deleted successfully.');
+            return $this->redirectToRoute('admin_news_list');
         }
+
+        $entityManager->remove($news);
+        $entityManager->flush();
+
+        $this->addFlash('success', 'News deleted successfully.');
 
         return $this->redirectToRoute('admin_news_list');
     }

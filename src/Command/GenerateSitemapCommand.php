@@ -9,8 +9,6 @@ use App\Repository\PlayerRepository;
 use App\Repository\ZoneRepository;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
-use Symfony\Component\Console\Input\InputInterface;
-use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
@@ -18,21 +16,19 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
     name: 'app:generate-sitemap',
     description: 'Generate sitemap.xml file',
 )]
-class GenerateSitemapCommand extends Command
+final readonly class GenerateSitemapCommand
 {
     public function __construct(
-        private readonly ZoneRepository $zoneRepository,
-        private readonly PlayerRepository $playerRepository,
-        private readonly CountryRepository $countryRepository,
-        private readonly UrlGeneratorInterface $urlGenerator,
-        private readonly string $projectDir,
+        private ZoneRepository $zoneRepository,
+        private PlayerRepository $playerRepository,
+        private CountryRepository $countryRepository,
+        private UrlGeneratorInterface $urlGenerator,
+        private string $projectDir,
     ) {
-        parent::__construct();
     }
 
-    protected function execute(InputInterface $input, OutputInterface $output): int
+    public function __invoke(SymfonyStyle $io): int
     {
-        $io = new SymfonyStyle($input, $output);
 
         $xml = new \DOMDocument('1.0', 'UTF-8');
         $xml->formatOutput = true;

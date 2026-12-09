@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\EventSubscriber;
 
-use Symfony\Component\EventDispatcher\EventSubscriberInterface;
+use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\Notifier\ChatterInterface;
 use Symfony\Component\Notifier\Exception\TransportExceptionInterface;
 use Symfony\Component\Notifier\Message\ChatMessage;
 use Psr\Log\LoggerInterface;
 use App\Event\ScoreAdded;
 
-final readonly class ScoreDiscordSubscriber implements EventSubscriberInterface
+final readonly class ScoreDiscordSubscriber
 {
     public function __construct(
         private ChatterInterface $chatter,
@@ -19,17 +19,7 @@ final readonly class ScoreDiscordSubscriber implements EventSubscriberInterface
     ) {
     }
 
-    public static function getSubscribedEvents(): array
-    {
-        return [
-            ScoreAdded::class => 'onScoreAdded',
-        ];
-    }
-
-    /**
-     * @param ScoreAdded $event
-     * @throws TransportExceptionInterface
-     */
+    #[AsEventListener]
     public function onScoreAdded(ScoreAdded $event): void
     {
         try {

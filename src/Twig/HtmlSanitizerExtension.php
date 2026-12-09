@@ -5,23 +5,16 @@ declare(strict_types=1);
 namespace App\Twig;
 
 use Symfony\Component\HtmlSanitizer\HtmlSanitizerInterface;
-use Twig\Extension\AbstractExtension;
-use Twig\TwigFilter;
+use Twig\Attribute\AsTwigFilter;
 
-class HtmlSanitizerExtension extends AbstractExtension
+final readonly class HtmlSanitizerExtension
 {
     public function __construct(
-        private readonly HtmlSanitizerInterface $richTextSanitizer,
+        private HtmlSanitizerInterface $richTextSanitizer,
     ) {
     }
 
-    public function getFilters(): array
-    {
-        return [
-            new TwigFilter('sanitize_html', $this->sanitizeHtml(...), ['is_safe' => ['html']]),
-        ];
-    }
-
+    #[AsTwigFilter('sanitize_html', isSafe: ['html'])]
     public function sanitizeHtml(?string $html): string
     {
         if ($html === null || $html === '') {

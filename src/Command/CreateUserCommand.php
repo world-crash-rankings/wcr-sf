@@ -8,10 +8,6 @@ use App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
-use Symfony\Component\Console\Helper\QuestionHelper;
-use Symfony\Component\Console\Input\InputInterface;
-use Symfony\Component\Console\Output\OutputInterface;
-use Symfony\Component\Console\Question\ConfirmationQuestion;
 use Symfony\Component\Console\Question\Question;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
@@ -20,21 +16,16 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
     name: 'app:create-user',
     description: 'Create a new user',
 )]
-class CreateUserCommand extends Command
+final readonly class CreateUserCommand
 {
     public function __construct(
-        private readonly EntityManagerInterface $entityManager,
-        private readonly UserPasswordHasherInterface $passwordHasher
+        private EntityManagerInterface $entityManager,
+        private UserPasswordHasherInterface $passwordHasher
     ) {
-        parent::__construct();
     }
 
-    protected function execute(InputInterface $input, OutputInterface $output): int
+    public function __invoke(SymfonyStyle $io): int
     {
-        $io = new SymfonyStyle($input, $output);
-        /** @var QuestionHelper $helper */
-        $helper = $this->getHelper('question');
-
         // Ask for email
         $emailQuestion = new Question('Email: ');
         $emailQuestion->setValidator(function ($answer) {
@@ -43,7 +34,7 @@ class CreateUserCommand extends Command
             }
             return $answer;
         });
-        $email = $helper->ask($input, $output, $emailQuestion);
+        $email = $io->askQuestion($emailQuestion);
         assert(is_string($email));
 
         // Ask for username
@@ -54,7 +45,7 @@ class CreateUserCommand extends Command
             }
             return $answer;
         });
-        $username = $helper->ask($input, $output, $usernameQuestion);
+        $username = $io->askQuestion($usernameQuestion);
         assert(is_string($username));
 
         // Ask for password
@@ -66,12 +57,11 @@ class CreateUserCommand extends Command
             }
             return $answer;
         });
-        $password = $helper->ask($input, $output, $passwordQuestion);
+        $password = $io->askQuestion($passwordQuestion);
         assert(is_string($password));
 
         // Ask if admin
-        $isAdminQuestion = new ConfirmationQuestion('Is admin? (y/n) [n]: ', false);
-        $isAdmin = $helper->ask($input, $output, $isAdminQuestion);
+        $isAdmin = $io->confirm('Is admin?', false);
 
         // Create user
         $user = new User();
