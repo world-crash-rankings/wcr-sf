@@ -1,4 +1,5 @@
-# Enable stateless CSRF protection for forms and logins/logouts
+# Stateless CSRF protection for forms (the authenticate/logout/switch_user ids come from
+# csrf_protection.yaml, installed by the security-csrf recipe)
 framework:
     form:
         csrf_protection:
@@ -7,5 +8,3 @@ framework:
     csrf_protection:
         stateless_token_ids:
             - submit
-            - authenticate
-            - logout

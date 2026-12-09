@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\EventSubscriber;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Symfony\Component\EventDispatcher\EventSubscriberInterface;
+use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
@@ -16,7 +16,7 @@ use Symfony\Component\HttpKernel\KernelEvents;
  * half-rebuilt container. Deliberately has no dependency beyond plain scalars so it
  * keeps working even when the rest of the container is in that half-rebuilt state.
  */
-class MaintenanceModeSubscriber implements EventSubscriberInterface
+class MaintenanceModeSubscriber
 {
     private const PAGE = <<<'HTML'
         <!doctype html>
@@ -44,14 +44,8 @@ class MaintenanceModeSubscriber implements EventSubscriberInterface
     ) {
     }
 
-    public static function getSubscribedEvents(): array
-    {
-        // Priority high enough to run before routing, locale and security listeners.
-        return [
-            KernelEvents::REQUEST => [['onKernelRequest', 1000]],
-        ];
-    }
-
+    // Priority high enough to run before routing, locale and security listeners.
+    #[AsEventListener(event: KernelEvents::REQUEST, priority: 1000)]
     public function onKernelRequest(RequestEvent $event): void
     {
         if (!$event->isMainRequest() || !is_file($this->lockFilePath)) {
