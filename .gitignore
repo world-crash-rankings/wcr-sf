@@ -30,3 +30,4 @@
 /node_modules/
 
 /.claude/feature-status/
+/.claude/security-audits/
