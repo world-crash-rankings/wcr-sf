@@ -12,8 +12,8 @@
 {
   "@context": "https://schema.org",
   "@type": "VideoGallery",
-  "name": "{{ title }} Videos",
-  "description": "Collection of {{ title }} gameplay videos from Burnout 2 Crash Mode",
+  "name": {{ (title ~ ' Videos')|json_encode|raw }},
+  "description": {{ ('Collection of ' ~ title ~ ' gameplay videos from Burnout 2 Crash Mode')|json_encode|raw }},
   "url": "{{ url('videos', {type: type}) }}"
 }
 </script>

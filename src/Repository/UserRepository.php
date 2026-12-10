@@ -51,6 +51,16 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
         $this->getEntityManager()->flush();
     }
 
+    public function countSuperAdmins(): int
+    {
+        return (int) $this->createQueryBuilder('u')
+            ->select('COUNT(u.id)')
+            ->where('u.roles LIKE :role')
+            ->setParameter('role', '%"ROLE_SUPER_ADMIN"%')
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
     /**
      * Get QueryBuilder for all users ordered by username (for admin pagination).
      */

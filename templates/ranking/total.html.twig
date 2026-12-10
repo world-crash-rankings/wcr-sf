@@ -19,10 +19,10 @@
     {% for player in players|slice(0, 10) %}
     {
       "@type": "ListItem",
-      "position": {{ player.totalRank }},
+      "position": {{ player.totalRank|json_encode|raw }},
       "item": {
         "@type": "Person",
-        "name": "{{ player.name }}",
+        "name": {{ (player.name)|json_encode|raw }},
         "url": "{{ url('player_view', {nameUrl: player.nameUrl}) }}"
       }
     }{% if not loop.last %},{% endif %}

@@ -12,7 +12,7 @@
 {# Zone Navigation - select (Mobile) #}
 <div class="mb-3 d-md-none">
     {% set route = active_tab == 'scores' ? 'zone' : (active_tab == 'info' ? 'zone_info' : (active_tab == 'strats' ? 'zone_strats' : 'zone_videos')) %}
-    <select class="form-select form-select-lg" onchange="window.location.href=this.value">
+    <select class="form-select form-select-lg" data-navigate-on-change>
         {% for i in 1..30 %}
             <option value="{{ path(route, {id: i}) }}" {{ i == zone.id ? 'selected' : '' }}>
                 Zone {{ i }}

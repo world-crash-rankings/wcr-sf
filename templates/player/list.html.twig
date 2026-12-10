@@ -21,7 +21,7 @@
       "position": {{ loop.index }},
       "item": {
         "@type": "Person",
-        "name": "{{ player.name }}",
+        "name": {{ (player.name)|json_encode|raw }},
         "url": "{{ url('player_view', {nameUrl: player.nameUrl}) }}"
       }
     }{% if not loop.last %},{% endif %}

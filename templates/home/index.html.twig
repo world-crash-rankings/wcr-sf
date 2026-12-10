@@ -12,7 +12,7 @@
   "@context": "https://schema.org",
   "@type": "WebSite",
   "name": "World Crash Rankings",
-  "url": "{{ app.request.schemeAndHttpHost }}",
+  "url": {{ (app.request.schemeAndHttpHost)|json_encode|raw }},
   "description": "The ultimate resource for Burnout 2: Point of Impact Crash Mode rankings, player statistics, zone records, and competitive leaderboards since 2005"
 }
 </script>
@@ -30,10 +30,10 @@
             <p class="h4 text-center">This website is dedicated to highscores in Crash Mode in Burnout 2: Point of Impact. It lists the top 25 best known scores for each zone, best available videos and many other statistics.</p>
             <p>Scores have been taken from the old www.superhighscore.com website, Xbox Live, www.cyberscore.net, burnout.videogamesrecords.net, www.youtube.com and other rankings, vids and records found on the World Wide Web.</p>
 
-            <div class="submit">
-                If you want to see your highscore(s) appear on the rankings, ... <a href="#" onclick="$('.submit').toggle(); return false;">Read more &#9660;</a>
+            <div class="collapse show submit-info">
+                If you want to see your highscore(s) appear on the rankings, ... <a href="#" role="button" data-bs-toggle="collapse" data-bs-target=".submit-info">Read more &#9660;</a>
             </div>
-            <div class="submit" style="display:none">
+            <div class="collapse submit-info">
                 <p>If you want to see your highscore(s) appear on the rankings please send a email to brainkiller007[at]gmx[dot]de and attach a video of your highscore where also the score, damage and multiplier is shown.<br>
                 Or upload the video somewhere else (for example youtube) and attach the link. You can send that link also to Brainkiller007 via pm on youtube or on the WCR forum. If you don't have a video of your highscore you can also send a top-5 video or take a pic of your record.<br>
                 In each case, if possible, please mention the score, damage and multiplier, the car used, the system used, and the (approximately) date the score was achieved. And of course your name you want to appear on the rankings and the country you are from.<br>
@@ -46,7 +46,7 @@
                 Xbox 60hz (NTSC)<br>
                 Supercar</p>
                 <p>Note: Scores/Records done on Dolphin or Emulators are not accepted anymore cause it is way too easy to cheat, which happened in the past.</p>
-                <a href="#" onclick="$('.submit').toggle(); return false;">&#9650;</a>
+                <a href="#" role="button" data-bs-toggle="collapse" data-bs-target=".submit-info">&#9650;</a>
             </div>
 
             <p class="h3 text-center small-top-margin">Happy crashing!</p>

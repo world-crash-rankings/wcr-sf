@@ -14,10 +14,10 @@
 {
   "@context": "https://schema.org",
   "@type": "Person",
-  "name": "{{ player.name }}",
+  "name": {{ (player.name)|json_encode|raw }},
   "nationality": {
     "@type": "Country",
-    "name": "{{ player.country.name }}"
+    "name": {{ (player.country.name)|json_encode|raw }}
   },
   "url": "{{ url('player_view', {nameUrl: player.nameUrl}) }}"
 }

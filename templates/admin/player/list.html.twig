@@ -32,7 +32,7 @@
                             <td>{{ player.country.name }}</td>
                             <td>
                                 {% if player.wcrChannel %}
-                                    <a href="{{ player.wcrChannel }}" target="_blank" rel="noopener noreferrer">
+                                    <a href="{{ player.wcrChannel|safe_url }}" target="_blank" rel="noopener noreferrer">
                                         Link
                                     </a>
                                 {% else %}
@@ -41,7 +41,7 @@
                             </td>
                             <td>
                                 {% if player.personnalChannel %}
-                                    <a href="{{ player.personnalChannel }}" target="_blank" rel="noopener noreferrer">
+                                    <a href="{{ player.personnalChannel|safe_url }}" target="_blank" rel="noopener noreferrer">
                                         Link
                                     </a>
                                 {% else %}

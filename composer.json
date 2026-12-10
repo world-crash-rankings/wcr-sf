@@ -29,6 +29,7 @@
         "symfony/html-sanitizer": "8.2.*",
         "symfony/http-client": "8.2.*",
         "symfony/intl": "8.2.*",
+        "symfony/lock": "8.2.*",
         "symfony/mailer": "8.2.*",
         "symfony/mime": "8.2.*",
         "symfony/monolog-bundle": "^3.0|^4.1",
@@ -103,6 +104,9 @@
         "symfony/symfony": "*"
     },
     "extra": {
+        "runtime": {
+            "prod_envs": ["prod", "production"]
+        },
         "symfony": {
             "allow-contrib": false,
             "require": "8.2.*"

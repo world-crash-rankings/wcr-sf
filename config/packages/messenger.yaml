@@ -21,9 +21,11 @@ framework:
             messenger.bus.default: []
 
         routing:
-            Symfony\Component\Mailer\Messenger\SendEmailMessage: async
+            # No messenger:consume worker runs on the server: keep everything synchronous
+            # so that a message is never left waiting in the messenger_messages table.
+            Symfony\Component\Mailer\Messenger\SendEmailMessage: sync
             Symfony\Component\Notifier\Message\ChatMessage: sync
-            Symfony\Component\Notifier\Message\SmsMessage: async
+            Symfony\Component\Notifier\Message\SmsMessage: sync
 
             # Route your messages to the transports
             # 'App\Message\YourMessage': async

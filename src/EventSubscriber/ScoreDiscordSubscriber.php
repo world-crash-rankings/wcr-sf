@@ -42,8 +42,7 @@ final readonly class ScoreDiscordSubscriber
             ]);
         } catch (\Exception $e) {
             $this->logger?->error('Error sending Discord notification for score', [
-                'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
+                'exception' => $e,
             ]);
         }
     }

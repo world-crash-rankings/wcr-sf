@@ -44,6 +44,9 @@ jobs:
                   ssh -p ${{ secrets.SSH_PORT }} ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} \
                     "touch ${{ secrets.DEPLOY_PATH }}/var/maintenance.lock"
 
+            - name: Use the robots.txt of the target environment
+              run: cp public/robots.${{ inputs.environment || 'staging' }}.txt public/robots.txt
+
             - name: Deploy
               env:
                   SSH_AUTH_SOCK: /tmp/ssh_agent.sock
@@ -54,9 +57,17 @@ jobs:
                     --exclude='.github' \
                     --exclude='var/' \
                     --exclude='.env.local' \
+                    --exclude='/.claude' \
+                    --exclude='/tests/' \
+                    --exclude='/migration.sql' \
+                    --exclude='/CLAUDE.md' \
+                    --exclude='/Makefile' \
+                    --exclude='/phpunit.dist.xml' \
+                    --exclude='/phpcs.xml.dist' \
+                    --exclude='/phpstan.neon.dist' \
                     ./ ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:${{ secrets.DEPLOY_PATH }}/
                   ssh -p ${{ secrets.SSH_PORT }} ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} \
-                    "cd ${{ secrets.DEPLOY_PATH }} && (rm -rf var/cache/prod || rm -rf var/cache/prod || rm -rf var/cache/prod || true) && php bin/console cache:clear"
+                    "cd ${{ secrets.DEPLOY_PATH }} && (rm -rf var/cache/* || rm -rf var/cache/* || rm -rf var/cache/* || true) && php bin/console cache:clear"
 
             - name: Compile assets (production only)
               if: ${{ (inputs.environment || 'staging') == 'production' }}

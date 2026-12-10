@@ -46,9 +46,13 @@ class UserType extends AbstractType
                 'label' => $isEdit ? 'New Password (leave blank to keep current)' : 'Password',
                 'required' => !$isEdit,
                 'mapped' => false,
-                'constraints' => $isEdit ? [] : [
-                    new Assert\NotBlank(),
-                    new Assert\Length(min: 6),
+                'attr' => ['autocomplete' => 'new-password'],
+                // Empty values are skipped by Length/PasswordStrength, so on edit
+                // the password is only checked when a new one is typed.
+                'constraints' => [
+                    ...($isEdit ? [] : [new Assert\NotBlank()]),
+                    new Assert\Length(min: User::PASSWORD_MIN_LENGTH, max: 4096),
+                    new Assert\PasswordStrength(),
                 ],
             ])
             ->add('userRole', ChoiceType::class, [

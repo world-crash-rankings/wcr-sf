@@ -21,7 +21,7 @@
       "position": {{ loop.index }},
       "item": {
         "@type": "Place",
-        "name": "{{ zone.name }}",
+        "name": {{ (zone.name)|json_encode|raw }},
         "url": "{{ url('zone', {id: zone.id}) }}"
       }
     }{% if not loop.last %},{% endif %}

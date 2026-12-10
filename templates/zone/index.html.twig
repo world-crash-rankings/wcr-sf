@@ -13,8 +13,8 @@
 {
   "@context": "https://schema.org",
   "@type": "Place",
-  "name": "{{ zone.name }}",
-  "description": "{{ zone.description }}",
+  "name": {{ (zone.name)|json_encode|raw }},
+  "description": {{ (zone.description|striptags|trim)|json_encode|raw }},
   "url": "{{ url('zone', {id: zone.id}) }}"
 }
 </script>

@@ -12,6 +12,7 @@ use App\Enum\Version;
 use App\Repository\ScoreRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: ScoreRepository::class)]
 #[ORM\Table(name: 'scores')]
@@ -77,6 +78,7 @@ class Score
     private ?ProofType $proofType = null;
 
     #[ORM\Column(length: 255, nullable: true)]
+    #[Assert\Url(protocols: ['http', 'https'], requireTld: true)]
     private ?string $proofLink = null;
 
     #[ORM\Column(type: Types::STRING, length: 10, enumType: Platform::class, nullable: true)]

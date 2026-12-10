@@ -44,6 +44,8 @@ security:
         - { path: ^/login, roles: PUBLIC_ACCESS }
         - { path: ^/admin/logs, roles: ROLE_SUPER_ADMIN }
         - { path: ^/admin, roles: ROLE_ADMIN }
+        # Backed by #[IsGranted] in HealthCheckController (metrics is ROLE_SUPER_ADMIN there)
+        - { path: ^/health/(detailed|metrics), roles: ROLE_ADMIN }
         # - { path: ^/profile, roles: ROLE_USER }
 
     role_hierarchy:

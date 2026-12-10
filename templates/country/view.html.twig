@@ -12,7 +12,7 @@
 {
   "@context": "https://schema.org",
   "@type": "Country",
-  "name": "{{ country.name }}",
+  "name": {{ (country.name)|json_encode|raw }},
   "url": "{{ url('country_view', {nameUrl: country.nameUrl}) }}"
 }
 </script>
@@ -33,7 +33,7 @@
         {# Country selector #}
         <div class="mb-4">
             <label for="countrySelector" class="form-label">Select Country:</label>
-            <select id="countrySelector" class="form-select" style="max-width: 300px;" onchange="window.location.href=this.value">
+            <select id="countrySelector" class="form-select" style="max-width: 300px;" data-navigate-on-change>
                 {% for c in countries %}
                     <option value="{{ path('country_view', {'nameUrl': c.nameUrl}) }}"
                             {% if c.id == country.id %}selected{% endif %}>
@@ -143,7 +143,7 @@
                         <td class="text-center" style="width: 50px;">
                             {% if score.proofType %}
                                 {% if score.proofLink %}
-                                    <a href="{{ score.proofLink }}" target="_blank" data-umami-event="proof-link-click" data-umami-event-type="{{ score.proofType.value }}">
+                                    <a href="{{ score.proofLink|safe_url }}" target="_blank" rel="noopener noreferrer" data-umami-event="proof-link-click" data-umami-event-type="{{ score.proofType.value }}">
                                         <img src="{{ asset('img/proofs/' ~ score.proofType.value|lower ~ '.png') }}" alt="{{ score.proofType.value }}" title="{{ score.proofType.value }}" width="20" height="20" class="d-md-none">
                                         <img src="{{ asset('img/proofs/' ~ score.proofType.value|lower ~ '.png') }}" alt="{{ score.proofType.value }}" title="{{ score.proofType.value }}" width="24" height="24" class="d-none d-md-inline">
                                     </a>

@@ -14,6 +14,7 @@ use App\Repository\ZoneRepository;
 use App\Service\ScoreService;
 use Doctrine\ORM\EntityManagerInterface;
 use Knp\Component\Pager\PaginatorInterface;
+use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\Request;
@@ -31,6 +32,7 @@ class ScoreController extends AbstractController
     public function __construct(
         private readonly ScoreService $scoreService,
         private readonly EventDispatcherInterface $eventDispatcher,
+        private readonly LoggerInterface $logger,
     ) {
     }
 
@@ -117,7 +119,8 @@ class ScoreController extends AbstractController
                     $this->eventDispatcher->dispatch(new ScoreAdded($score));
                     return $this->redirectToRoute('admin_score_list');
                 } catch (\Exception $e) {
-                    $this->addFlash('error', 'Error adding score: ' . $e->getMessage());
+                    $this->logger->error('Failed to add score', ['exception' => $e]);
+                    $this->addFlash('error', 'An error occurred while adding the score. Please try again.');
                 }
             }
         }
@@ -155,7 +158,8 @@ class ScoreController extends AbstractController
                     $this->addFlash('success', 'Score updated successfully.');
                     return $this->redirectToRoute('admin_score_list');
                 } catch (\Exception $e) {
-                    $this->addFlash('error', 'Error updating score: ' . $e->getMessage());
+                    $this->logger->error('Failed to update score', ['exception' => $e]);
+                    $this->addFlash('error', 'An error occurred while updating the score. Please try again.');
                 }
             }
         }
@@ -185,7 +189,8 @@ class ScoreController extends AbstractController
             $this->scoreService->deleteScore($score);
             $this->addFlash('success', 'Score deleted successfully.');
         } catch (\Exception $e) {
-            $this->addFlash('error', 'Error deleting score: ' . $e->getMessage());
+            $this->logger->error('Failed to delete score', ['exception' => $e]);
+            $this->addFlash('error', 'An error occurred while deleting the score. Please try again.');
         }
 
         return $this->redirectToRoute('admin_score_list');

@@ -102,7 +102,7 @@
                                     {% if score.proofType %}
                                         {{ score.proofType.value }}
                                         {% if score.proofLink %}
-                                            <a href="{{ score.proofLink }}" target="_blank" rel="noopener noreferrer">🔗</a>
+                                            <a href="{{ score.proofLink|safe_url }}" target="_blank" rel="noopener noreferrer">🔗</a>
                                         {% endif %}
                                     {% else %}
                                         -
@@ -121,7 +121,7 @@
                                         <a href="{{ path('admin_score_edit', {id: score.id}) }}" class="btn btn-warning">
                                             Edit
                                         </a>
-                                        <form method="post" action="{{ path('admin_score_delete', {id: score.id}) }}" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this score?');">
+                                        <form method="post" action="{{ path('admin_score_delete', {id: score.id}) }}" style="display:inline;" data-turbo-confirm="Are you sure you want to delete this score?">
                                             <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ score.id) }}">
                                             <button type="submit" class="btn btn-danger">Delete</button>
                                         </form>

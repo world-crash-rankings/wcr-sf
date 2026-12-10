@@ -18,6 +18,8 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
  */
 class HealthCheckController extends AbstractController
 {
+    private const int READY_CHECKS_TTL = 10;
+
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly CacheItemPoolInterface $cache
@@ -55,13 +57,23 @@ class HealthCheckController extends AbstractController
     #[Route('/health/ready', name: 'health_ready', methods: ['GET'])]
     public function ready(): JsonResponse
     {
-        $criticalChecks = [
-            'database' => $this->checkDatabase(),
-            'cache' => $this->checkCache(),
-        ];
+        // Public endpoint: the checks hit the database and the cache, so their result
+        // is reused for a few seconds to keep anonymous polling cheap.
+        $cachedChecks = $this->cache->getItem('health_ready_checks');
+        if ($cachedChecks->isHit() && is_array($cachedChecks->get())) {
+            $criticalChecks = $cachedChecks->get();
+        } else {
+            $criticalChecks = [
+                'database' => $this->checkDatabase(),
+                'cache' => $this->checkCache(),
+            ];
+            $cachedChecks->set($criticalChecks);
+            $cachedChecks->expiresAfter(self::READY_CHECKS_TTL);
+            $this->cache->save($cachedChecks);
+        }
 
         foreach ($criticalChecks as $check) {
-            if ($check['status'] === 'error') {
+            if (!is_array($check) || ($check['status'] ?? 'error') === 'error') {
                 return $this->json([
                     'status' => 'not_ready',
                     'timestamp' => time(),
@@ -167,7 +179,7 @@ class HealthCheckController extends AbstractController
     private function checkCache(): array
     {
         try {
-            $testKey = 'health_check_' . time();
+            $testKey = 'health_check_probe';
             $testValue = 'test_value';
 
             // Test cache write
@@ -264,17 +276,6 @@ class HealthCheckController extends AbstractController
             if (!is_writable($logDir)) {
                 throw new \Exception('Log directory is not writable');
             }
-
-            // Test write capability
-            $testFile = $logDir . '/health_check_test.tmp';
-            $written = file_put_contents($testFile, 'test');
-
-            if ($written === false) {
-                throw new \Exception('Unable to write to log directory');
-            }
-
-            // Clean up test file
-            unlink($testFile);
 
             return [
                 'status' => 'healthy',

@@ -11,6 +11,8 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Question\Question;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
+use Symfony\Component\Validator\Constraints as Assert;
+use Symfony\Component\Validator\Validator\ValidatorInterface;
 
 #[AsCommand(
     name: 'app:create-user',
@@ -20,7 +22,8 @@ final readonly class CreateUserCommand
 {
     public function __construct(
         private EntityManagerInterface $entityManager,
-        private UserPasswordHasherInterface $passwordHasher
+        private UserPasswordHasherInterface $passwordHasher,
+        private ValidatorInterface $validator
     ) {
     }
 
@@ -52,9 +55,18 @@ final readonly class CreateUserCommand
         $passwordQuestion = new Question('Password: ');
         $passwordQuestion->setHidden(true);
         $passwordQuestion->setValidator(function (mixed $answer): string {
-            if (!is_string($answer) || strlen($answer) < 6) {
-                throw new \RuntimeException('Password must be at least 6 characters');
+            if (!is_string($answer)) {
+                throw new \RuntimeException('Password cannot be empty');
             }
+
+            $violations = $this->validator->validate($answer, [
+                new Assert\Length(min: User::PASSWORD_MIN_LENGTH, max: 4096),
+                new Assert\PasswordStrength(),
+            ]);
+            if (count($violations) > 0) {
+                throw new \RuntimeException((string) $violations->get(0)->getMessage());
+            }
+
             return $answer;
         });
         $password = $io->askQuestion($passwordQuestion);

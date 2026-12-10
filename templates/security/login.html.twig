@@ -1,62 +1,55 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Connexion - World Crash Rankings{% endblock %}
+{% block title %}Login - World Crash Rankings{% endblock %}
 
 {% block meta_robots %}noindex, nofollow{% endblock %}
 
-{% block stylesheets %}
-{{ parent() }}
-<style>
-    .login-container { max-width: 400px; margin: 3rem auto; }
-    .login-form { background: #f8f9fa; padding: 2rem; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
-    .login-form h1 { text-align: center; margin-bottom: 2rem; color: #2c3e50; }
-    .form-group { margin-bottom: 1.5rem; }
-    .form-group label { display: block; margin-bottom: 0.5rem; font-weight: 500; color: #555; }
-    .form-group input { width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 4px; font-size: 1rem; }
-    .form-group input:focus { outline: none; border-color: #3498db; box-shadow: 0 0 0 3px rgba(52,152,219,0.1); }
-    .btn { width: 100%; padding: 0.75rem; background: #3498db; color: white; border: none; border-radius: 4px; font-size: 1rem; font-weight: bold; cursor: pointer; }
-    .btn:hover { background: #2980b9; }
-</style>
-{% endblock %}
-
 {% block body %}
-<div class="login-container">
-    <div class="login-form">
-        <h1>Connexion</h1>
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-sm-10 col-md-6 col-lg-4">
+            <div class="bg-light p-4 rounded shadow-sm">
+                <h1 class="h3 text-center mb-4">Login</h1>
 
-        {% if error %}
-            <div class="alert alert-danger">
-                {{ error.messageKey|trans(error.messageData, 'security') }}
+                {% if error %}
+                    <div class="alert alert-danger">
+                        {{ error.messageKey|trans(error.messageData, 'security') }}
+                    </div>
+                {% endif %}
+
+                <form method="post" action="{{ path('app_login') }}">
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Email or username</label>
+                        <input
+                            type="text"
+                            id="username"
+                            name="_username"
+                            class="form-control"
+                            value="{{ last_username }}"
+                            autocomplete="username"
+                            required
+                            autofocus
+                        >
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="password" class="form-label">Password</label>
+                        <input
+                            type="password"
+                            id="password"
+                            name="_password"
+                            class="form-control"
+                            autocomplete="current-password"
+                            required
+                        >
+                    </div>
+
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+
+                    <button type="submit" class="btn btn-primary w-100 fw-bold">Log in</button>
+                </form>
             </div>
-        {% endif %}
-
-        <form method="post" action="{{ path('app_login') }}">
-            <div class="form-group">
-                <label for="username">Email ou Username</label>
-                <input
-                    type="text"
-                    id="username"
-                    name="_username"
-                    value="{{ last_username }}"
-                    required
-                    autofocus
-                >
-            </div>
-
-            <div class="form-group">
-                <label for="password">Mot de passe</label>
-                <input
-                    type="password"
-                    id="password"
-                    name="_password"
-                    required
-                >
-            </div>
-
-            <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
-
-            <button type="submit" class="btn">Se connecter</button>
-        </form>
+        </div>
     </div>
 </div>
 {% endblock %}

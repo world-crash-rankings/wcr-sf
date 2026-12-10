@@ -1,0 +1,8 @@
+framework:
+    rate_limiter:
+        # Failed logins per account, all IPs together (see App\Security\AccountLoginRateLimiter).
+        # The per-IP limits stay those of security.yaml (login_throttling).
+        login_account:
+            policy: sliding_window
+            limit: 50
+            interval: '1 hour'
