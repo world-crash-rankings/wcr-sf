@@ -65,6 +65,12 @@ db-fixtures: ## Charge les fixtures
 
 db-reset: db-drop db-create db-migrate db-fixtures ## Réinitialise complètement la base de données
 
+db-test: ## Recrée la base de données de test (suffixe _test) avec les fixtures
+	php bin/console doctrine:database:drop --force --if-exists --env=test
+	php bin/console doctrine:database:create --env=test
+	php bin/console doctrine:schema:create --env=test
+	php bin/console doctrine:fixtures:load --no-interaction --env=test
+
 ##
 ## Tests
 ##---------------------------------------------------------------------------

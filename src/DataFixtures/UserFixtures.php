@@ -18,18 +18,20 @@ class UserFixtures extends Fixture
 
     public function load(ObjectManager $manager): void
     {
-        // Create admin user
-        $admin = new User();
-        $admin->setEmail('admin@wcr.local');
-        $admin->setUsername('admin');
-        $admin->setRoles(['ROLE_ADMIN']);
-
-        // Hash password
-        $hashedPassword = $this->passwordHasher->hashPassword($admin, 'admin123');
-        $admin->setPassword($hashedPassword);
-
-        $manager->persist($admin);
+        $manager->persist($this->createUser('admin', 'admin123', 'ROLE_ADMIN'));
+        $manager->persist($this->createUser('superadmin', 'superadmin123', 'ROLE_SUPER_ADMIN'));
 
         $manager->flush();
+    }
+
+    private function createUser(string $username, string $password, string $role): User
+    {
+        $user = new User();
+        $user->setEmail($username . '@wcr.local');
+        $user->setUsername($username);
+        $user->setRoles([$role]);
+        $user->setPassword($this->passwordHasher->hashPassword($user, $password));
+
+        return $user;
     }
 }
