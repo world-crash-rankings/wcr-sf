@@ -99,7 +99,8 @@ jobs:
                   # Retried: a request still running can write to the cache while it is being removed.
                   ssh production "cd '$DEPLOY_PATH' && (rm -rf var/cache/* || rm -rf var/cache/* || rm -rf var/cache/* || true) && php bin/console cache:clear"
 
-            # No doctrine:migrations:migrate yet: the project has no migrations. To add here once it does.
+            - name: Run database migrations
+              run: ssh production "cd '$DEPLOY_PATH' && php bin/console doctrine:migrations:migrate --no-interaction --allow-no-migration"
 
             # Stays on after a failure: better a maintenance page than a half-deployed site.
             - name: Disable maintenance mode

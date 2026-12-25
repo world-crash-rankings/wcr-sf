@@ -84,6 +84,7 @@ make qa            # Run phpcs + phpstan
 ```bash
 make db-create     # Create database
 make db-migrate    # Run migrations
+make db-diff       # Generate a migration from entity changes
 make db-fixtures   # Load fixtures
 make db-reset      # Full reset (drop, recreate, migrate, fixtures)
 ```

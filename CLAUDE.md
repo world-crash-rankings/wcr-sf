@@ -20,6 +20,7 @@ make qa            # Run both phpcs and phpstan
 ```bash
 make db-create     # Create database
 make db-migrate    # Run migrations
+make db-diff       # Generate a migration from entity changes
 make db-fixtures   # Load fixtures
 make db-reset      # Drop, recreate, migrate, and load fixtures
 make db-rollback   # Rollback last migration
@@ -163,7 +164,7 @@ Central service handling all ranking calculations. When a score is added, update
 Rules read by the global `/start-feature` and `/continue-feature` skills (local tracking file `.claude/feature-status/<name>.md`, never committed).
 
 - **Git**: allowed (`git add`, `git commit`, `git push`…), but always ask for confirmation before running a command that changes state.
-- **Schema**: update the entity, then generate a Doctrine migration (`bin/console doctrine:migrations:diff`) and run it with `make db-migrate`. Never write raw SQL by hand.
+- **Schema**: update the entity, then generate a Doctrine migration (`make db-diff`) and run it with `make db-migrate`. Never write raw SQL by hand.
 - **Quality**: `make qa` (phpcs + PHPStan level 8) at the end of the session; fix every error before finishing.
 - **Reminders**:
   - Score/ranking business logic goes through `ScoreService`, never in controllers; Doctrine queries go through repositories.

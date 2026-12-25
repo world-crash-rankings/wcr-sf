@@ -54,8 +54,8 @@ db-drop: ## Supprime la base de données
 db-migrate: ## Exécute les migrations
 	php bin/console doctrine:migrations:migrate --no-interaction
 
-db-update: ## Met à jour le schéma de la base de données (doctrine:schema:update)
-	php bin/console doctrine:schema:update --force
+db-diff: ## Génère une migration à partir des changements d'entités
+	php bin/console doctrine:migrations:diff
 
 db-rollback: ## Annule la dernière migration
 	php bin/console doctrine:migrations:migrate prev --no-interaction
@@ -68,7 +68,8 @@ db-reset: db-drop db-create db-migrate db-fixtures ## Réinitialise complètemen
 db-test: ## Recrée la base de données de test (suffixe _test) avec les fixtures
 	php bin/console doctrine:database:drop --force --if-exists --env=test
 	php bin/console doctrine:database:create --env=test
-	php bin/console doctrine:schema:create --env=test
+	php bin/console doctrine:migrations:migrate --no-interaction --env=test
+	php bin/console doctrine:schema:validate --env=test
 	php bin/console doctrine:fixtures:load --no-interaction --env=test
 
 ##
