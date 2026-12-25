@@ -2,22 +2,13 @@ name: Deploy
 
 on:
     workflow_dispatch:
-        inputs:
-            environment:
-                description: 'Environment'
-                required: true
-                default: 'production'
-                type: choice
-                options:
-                    - staging
-                    - production
 
 permissions:
     contents: read
 
 # Never two deployments at once: the second one waits for the first.
 concurrency:
-    group: deploy-${{ inputs.environment }}
+    group: deploy-production
     cancel-in-progress: false
 
 jobs:
@@ -30,7 +21,7 @@ jobs:
     deploy:
         needs: [quality, tests]
         runs-on: ubuntu-latest
-        environment: ${{ inputs.environment }}
+        environment: production
         env:
             APP_ENV: prod
             DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
@@ -55,10 +46,9 @@ jobs:
             - name: Compile assets
               run: php bin/console asset-map:compile
 
-            - name: Use the robots.txt of the target environment
-              env:
-                  TARGET: ${{ inputs.environment }}
-              run: cp "public/robots.$TARGET.txt" public/robots.txt
+            # The committed robots.txt blocks every crawler (local use).
+            - name: Use the production robots.txt
+              run: cp public/robots.production.txt public/robots.txt
 
             - name: Setup SSH
               env:

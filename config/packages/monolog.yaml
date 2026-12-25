@@ -23,7 +23,9 @@ when@dev:
                 path: "%kernel.logs_dir%/deprecation.log"
                 channels: [ deprecation ]
 
-when@staging: &file_logging
+# The production server runs with APP_ENV=production: errors are kept in var/log
+# and readable in /admin/logs.
+when@production:
     monolog:
         handlers:
             main:
@@ -41,10 +43,6 @@ when@staging: &file_logging
                 type: console
                 process_psr_3_messages: false
                 channels: [ "!event", "!doctrine", "!deprecation" ]
-
-# The production server runs with APP_ENV=production: same file logging as staging,
-# so errors are kept in var/log and readable in /admin/logs.
-when@production: *file_logging
 
 when@test:
     monolog:
