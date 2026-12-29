@@ -11,7 +11,9 @@ use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Component\Scheduler\Attribute\AsCronTask;
 
+#[AsCronTask('15 4 * * *', schedule: 'default')]
 #[AsCommand(
     name: 'app:generate-sitemap',
     description: 'Generate sitemap.xml file',

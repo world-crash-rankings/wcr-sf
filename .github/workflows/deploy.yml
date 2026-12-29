@@ -105,6 +105,10 @@ jobs:
             - name: Run database migrations
               run: ssh production "cd '$DEPLOY_PATH' && php bin/console doctrine:migrations:migrate --no-interaction --allow-no-migration"
 
+            # Workers finish their current message, then Supervisor restarts them on the new code.
+            - name: Restart Messenger workers
+              run: ssh production "cd '$DEPLOY_PATH' && php bin/console messenger:stop-workers"
+
             # Stays on after a failure: better a maintenance page than a half-deployed site.
             - name: Disable maintenance mode
               run: ssh production "rm -f '$DEPLOY_PATH/var/maintenance.lock'"

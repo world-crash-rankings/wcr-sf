@@ -95,6 +95,13 @@ assets-compile: ## Compile les assets dans le répertoire public
 
 
 ##
+## Messenger
+##---------------------------------------------------------------------------
+
+worker: ## Lance le worker Messenger (tâches planifiées)
+	php bin/console messenger:consume scheduler_default -vv
+
+##
 ## Serveur de développement
 ##---------------------------------------------------------------------------
 

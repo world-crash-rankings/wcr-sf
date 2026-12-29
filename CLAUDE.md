@@ -33,6 +33,11 @@ make serve-stop    # Stop development server
 make serve-log     # View server logs
 ```
 
+### Messenger Worker
+```bash
+make worker        # Run the scheduled tasks (nightly sitemap), in a separate terminal
+```
+
 ### Testing
 ```bash
 make test          # Run PHPUnit tests
