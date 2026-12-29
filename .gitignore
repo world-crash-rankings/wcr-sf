@@ -29,5 +29,8 @@
 
 /node_modules/
 
+# Generated on the server by app:generate-sitemap
+/public/sitemap.xml
+
 /.claude/feature-status/
 /.claude/security-audits/

@@ -89,6 +89,7 @@ jobs:
                     --exclude='/.env.*.local' \
                     --exclude='/config/secrets/prod/prod.decrypt.private.php' \
                     --exclude='/node_modules/' \
+                    --exclude='/public/sitemap.xml' \
                     --exclude='/docs/' \
                     --exclude='/tests/' \
                     --exclude='/migration.sql' \
@@ -107,6 +108,10 @@ jobs:
             # Stays on after a failure: better a maintenance page than a half-deployed site.
             - name: Disable maintenance mode
               run: ssh production "rm -f '$DEPLOY_PATH/var/maintenance.lock'"
+
+            # The site is already back online: a failure here only leaves the previous sitemap in place.
+            - name: Generate the sitemap
+              run: ssh production "cd '$DEPLOY_PATH' && DEFAULT_URI=https://www.crashmoderankings.com php bin/console app:generate-sitemap && grep -q '<loc>https://www.crashmoderankings.com/' public/sitemap.xml"
 
             # Skipped as long as the DISCORD_WEBHOOK_URL secret does not exist.
             - name: Notify Discord
